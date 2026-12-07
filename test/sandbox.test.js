@@ -140,6 +140,12 @@ async function hangSandbox(mutate = {}) {
   tsbox.register(reg, { name: "fast", requires: "x:read", input: none, output: t.int() }, async () => 2);
   const sb = await tsbox.newSandbox(reg, { r: ["x:read"] }, { timeoutMs: 300, ...mutate });
   open.push(sb);
+  // The 300 ms deadline includes waiting for an engine thread. Start from a
+  // warm pool, so a slow machine starting threads can't use it all up.
+  const deadline = Date.now() + 10000;
+  while (sb.engine.idle.length < Math.min(sb.cfg.poolSize, 2) && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 10));
+  }
   return { sb, p: { id: "u", roles: ["r"] }, release };
 }
 
