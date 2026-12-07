@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Check out tsbox at TSBOX_COMMIT
+        run: make tsbox
+      - uses: actions/cache@v4
+        with:
+          path: .cache/tsbox/engine/.cache
+          key: engine-deps-${{ runner.os }}-${{ hashFiles('TSBOX_COMMIT') }}
+      - name: Build the engine
+        run: |
+          make engine
+          echo "engine sha256 $(make -s engine-hash)"
+      - name: Unit, end-to-end and Go/Node parity tests
+        run: make test
