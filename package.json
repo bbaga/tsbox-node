@@ -1,6 +1,6 @@
 {
   "name": "@bbaga/tsbox",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Run untrusted TypeScript in a hardened per-request sandbox against an API you define (Node port of tsbox).",
   "main": "lib/index.js",
