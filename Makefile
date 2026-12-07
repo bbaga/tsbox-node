@@ -15,7 +15,7 @@ SHA256 = $$( (sha256sum $(1) 2>/dev/null || shasum -a 256 $(1)) | cut -d' ' -f1)
 ## test: unit, end-to-end and Go/Node parity tests (builds the engine if needed)
 test: node_modules $(ENGINE)
 	TSBOX_ENGINE_PATH=$(ENGINE) TSBOX_ENGINE_SHA256=$(call SHA256,$(ENGINE)) TSBOX_GO_DIR=$(abspath $(TSBOX_DIR)) \
-		node --test "test/*.test.js"
+		node --test test/*.test.js
 
 ## test-unit: pure logic; needs no engine and no Go
 test-unit: node_modules
